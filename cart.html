@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    body { margin: 0; font-family: "Montserrat", sans-serif; padding: 20px; }
+
+    .navbar {
+      padding: 15px 25px;
+      background: #f8f8f8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    a { text-decoration: none; color: #444; }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .cart-item button {
+      padding: 4px 10px;
+      border: none;
+      background: #23a6f0;
+      color: white;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    #total { font-size: 22px; margin-top: 20px; font-weight: 600; }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
+    <h2>Your Cart</h2>
+  </nav>
+
+  <div id="cartContainer"></div>
+  <div id="total"></div>
+
+  <script>
+    function loadCart() {
+      let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      let container = document.getElementById("cartContainer");
+      let total = 0;
+
+      container.innerHTML = "";
+
+      cart.forEach((item, index) => {
+        total += item.price * item.quantity;
+        container.innerHTML += `
+          <div class="cart-item">
+            <strong>${item.name}</strong>
+            <div>
+              $${item.price.toFixed(2)} x 
+              <button onclick="changeQty(${index}, -1)">-</button>
+              ${item.quantity}
+              <button onclick="changeQty(${index}, 1)">+</button>
+            </div>
+          </div>`;
+      });
+
+      document.getElementById("total").textContent = "Total: $" + total.toFixed(2);
+    }
+
+    function changeQty(index, change) {
+      let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      cart[index].quantity += change;
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      loadCart();
+    }
+
+    loadCart();
+  </script>
+
+</body>
+
+</html>
